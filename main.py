@@ -9,12 +9,23 @@ def generate_password(length=12, use_symbols=False):
     password = ''.join(random.choice(characters) for _ in range(length))
     return password
 
+
+def check_password_strength(password):
+    length = len(password)
+    variety = set(password)
+    strength = "weak"
+    if length >= 12 and (any(c.isdigit() for c in password) and any(c in string.punctuation for c in password)):
+        strength = "strong"
+    elif length >= 8:
+        strength = "medium"
+    return strength
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Generate a secure password.')
     parser.add_argument('--length', type=int, default=12, help='Length of the password')
     parser.add_argument('--symbols', action='store_true', help='Include special characters')
-    parser.add_argument('--count', type=int, default=1, help='Number of passwords to generate')
     args = parser.parse_args()
-
-    for _ in range(args.count):
-        print(generate_password(args.length, args.symbols))
+    password = generate_password(args.length, args.symbols)
+    strength = check_password_strength(password)
+    print(f'Generated Password: {password}')
+    print(f'Strength: {strength}')
