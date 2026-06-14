@@ -12,38 +12,26 @@ def generate_password(length=12, use_symbols=False, no_ambiguous=False):
     password = ''.join(random.choice(characters) for _ in range(length))
     return password
 
-
 def check_password_strength(password):
     length = len(password)
     variety = set(password)
     strength = "weak"
-    if length >= 12 and (any(c.isdigit() for c in password) and any(c.islower() for c in password) and any(c.isupper() for c in password)):
-        strength = "strong"
-    elif length >= 8:
+    if length >= 12:
         strength = "medium"
+    if length >= 16 and len(variety) > 10:
+        strength = "strong"
     return strength
 
-
-def save_password(password):
-    with open('passwords.txt', 'a') as f:
-        timestamp = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        f.write(f'{timestamp}: {password}\n')
-
-
 def main():
-    parser = argparse.ArgumentParser(description='Generate secure passwords')
+    parser = argparse.ArgumentParser(description='Generate secure passwords.')
     parser.add_argument('--length', type=int, default=12, help='Length of the password')
     parser.add_argument('--symbols', action='store_true', help='Include symbols')
-    parser.add_argument('--no-ambiguous', action='store_true', help='Remove ambiguous characters')
-    parser.add_argument('--save', action='store_true', help='Save password to file')
+    parser.add_argument('--no-ambiguous', action='store_true', help='Avoid ambiguous characters')
     args = parser.parse_args()
 
     password = generate_password(args.length, args.symbols, args.no_ambiguous)
     print(f'Generated password: {password}')
-    if args.save:
-        save_password(password)
-        print('Password saved!')
-
+    print(f'Strength: {check_password_strength(password)}')
 
 if __name__ == '__main__':
     main()
